@@ -5,7 +5,6 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
                 echo 'Source code downloaded!'
             }
         }
@@ -13,18 +12,25 @@ pipeline {
         stage('Build') {
             steps {
                 echo 'Building Docker Image...'
+                sh 'docker build -t jenkins-demo:${BUILD_NUMBER} .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing application...'
+                echo 'Testing Docker Image...'
+                sh 'docker image inspect jenkins-demo:${BUILD_NUMBER}'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Preparing Docker deployment...'
+                echo 'Deploying Docker Container...'
+                sh '''
+                    docker rm -f jenkins-demo || true
+                    docker run -d --name jenkins-demo -p 8081:80 jenkins-demo:${BUILD_NUMBER}
+                    docker exec jenkins-demo wget -qO- http://127.0.0.1
+                '''
             }
         }
     }
