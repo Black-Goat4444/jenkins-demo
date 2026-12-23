@@ -5,13 +5,14 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Getting source code from GitHub'
+                checkout scm
+                echo 'Source code downloaded!'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building application...'
+                echo 'Building Docker Image...'
             }
         }
 
@@ -23,17 +24,8 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Deploying application...'
+                echo 'Preparing Docker deployment...'
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'CI/CD Pipeline completed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed!'
         }
     }
 }
